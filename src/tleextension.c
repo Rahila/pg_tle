@@ -4647,7 +4647,13 @@ pg_tle_install_extension(PG_FUNCTION_ARGS)
 		check_requires_list(reqlist);
 	}
 
-	if (PG_ARGISNULL(5) || !PG_GETARG_DATUM(5))
+	/*
+	 * The "schema" argument was added in pg_tle 1.5.0. The SQL signature of
+	 * pgtle.install_extension in pg_tle 1.4.x and earlier has only 5
+	 * arguments but is bound to this same C function, so check PG_NARGS()
+	 * before reading argument 5 to avoid reading past the end of fcinfo->args.
+	 */
+	if (PG_NARGS() <= 5 || PG_ARGISNULL(5) || !PG_GETARG_DATUM(5))
 		extschema = NULL;
 	else
 	{
